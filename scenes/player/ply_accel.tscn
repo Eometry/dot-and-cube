@@ -5,5 +5,5 @@
 
 [node name="PlyAccel" unique_id=1250115198 instance=ExtResource("1_34x5p")]
 script = ExtResource("2_k0gqk")
-Accel = 3600.0
-Damping = 6.0
+InputAccel = 400.0
+FrictionAccel = 300.0
