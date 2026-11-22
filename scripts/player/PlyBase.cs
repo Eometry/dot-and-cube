@@ -38,6 +38,7 @@ public partial class PlyBase : CharacterBody2D
 	}
 
 	// 方法：处理玩家受击事件
+	// BUG：当玩家跳跃后落在 Hazard 判定区域内则无法判定为受伤
 	protected void OnPlyHurt(Node area)
 	{
 		if ((area.Name != "HazardArea") || _isInvincible || _isOffGround) return;

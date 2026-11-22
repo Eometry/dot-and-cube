@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://bg0ntquwgcgi0" path="res://scripts/player/PlyBase.cs" id="1_chqde"]
 [ext_resource type="Texture2D" uid="uid://di2jabwv2l1rg" path="res://artwork/cube_32.png" id="2_kbsbm"]
 [ext_resource type="Script" uid="uid://dnk7a7u1e8phl" path="res://scripts/player/PlyCamera.cs" id="3_kbsbm"]
+[ext_resource type="Texture2D" uid="uid://cixnifdbei2sc" path="res://artwork/particle_jump_2.png" id="4_0xqel"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3owqy"]
 size = Vector2(32, 32)
@@ -34,3 +35,6 @@ script = ExtResource("3_kbsbm")
 
 [node name="LvSndReceiver" type="AudioListener2D" parent="." unique_id=17950819]
 current = true
+
+[node name="JumpParticles" type="CPUParticles2D" parent="." unique_id=661723893]
+texture = ExtResource("4_0xqel")

@@ -50,7 +50,7 @@ public partial class PlyPos : PlyBase
     // 方法：更新瞬移标识
     private void UpdateMarker(double delta)
     {
-        if (_cooldown > 0f) return;   // 冷却期间标识消失
+        if (_cooldown > 0f) return; // 冷却期间标识消失
 
         switch (InputMode)
         {
