@@ -3,10 +3,33 @@
 [ext_resource type="Script" uid="uid://bg0ntquwgcgi0" path="res://scripts/player/PlyBase.cs" id="1_chqde"]
 [ext_resource type="Texture2D" uid="uid://di2jabwv2l1rg" path="res://artwork/cube_32.png" id="2_kbsbm"]
 [ext_resource type="Script" uid="uid://dnk7a7u1e8phl" path="res://scripts/player/PlyCamera.cs" id="3_kbsbm"]
-[ext_resource type="Texture2D" uid="uid://cixnifdbei2sc" path="res://artwork/particle_jump_2.png" id="4_0xqel"]
+[ext_resource type="Texture2D" uid="uid://cixnifdbei2sc" path="res://artwork/particle_jump.png" id="4_0xqel"]
+[ext_resource type="Script" uid="uid://tar5jsbubcby" path="res://scripts/player/JumpParticles.cs" id="5_6nbcw"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3owqy"]
 size = Vector2(32, 32)
+
+[sub_resource type="Gradient" id="Gradient_6me84"]
+offsets = PackedFloat32Array(0, 0.79042906, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_0xqel"]
+gradient = SubResource("Gradient_6me84")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_6nbcw"]
+lifetime_randomness = 0.5
+particle_flag_disable_z = true
+inherit_velocity_ratio = 0.25
+spread = 180.0
+initial_velocity_min = 125.0
+initial_velocity_max = 175.0
+gravity = Vector3(0, 0, 0)
+linear_accel_max = 10.0
+damping_min = 10.0
+damping_max = 20.0
+scale_min = 4.0
+scale_max = 6.0
+color_ramp = SubResource("GradientTexture1D_0xqel")
 
 [node name="Ply" type="CharacterBody2D" unique_id=1250115198]
 script = ExtResource("1_chqde")
@@ -36,5 +59,16 @@ script = ExtResource("3_kbsbm")
 [node name="LvSndReceiver" type="AudioListener2D" parent="." unique_id=17950819]
 current = true
 
-[node name="JumpParticles" type="CPUParticles2D" parent="." unique_id=661723893]
+[node name="JumpParticles" type="GPUParticles2D" parent="." unique_id=840703575]
+z_index = -1
+emitting = false
 texture = ExtResource("4_0xqel")
+lifetime = 0.65
+one_shot = true
+preprocess = 0.1
+explosiveness = 0.95
+randomness = 0.65
+fixed_fps = 0
+draw_order = 0
+process_material = SubResource("ParticleProcessMaterial_6nbcw")
+script = ExtResource("5_6nbcw")

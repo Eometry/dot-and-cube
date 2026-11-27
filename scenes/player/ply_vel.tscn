@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://dbjlv6rw77orf"]
+
+[ext_resource type="PackedScene" uid="uid://dug87occg1x1a" path="res://scenes/player/ply.tscn" id="1_34x5p"]
+[ext_resource type="Script" uid="uid://b6qau8wvrf772" path="res://scripts/player/PlyVel.cs" id="2_4f2w0"]
+
+[node name="Ply" unique_id=1250115198 instance=ExtResource("1_34x5p")]
+script = ExtResource("2_4f2w0")
