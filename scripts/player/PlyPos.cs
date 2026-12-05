@@ -34,6 +34,7 @@ public partial class PlyPos : PlyBase
         _cooldown = 0f;
         _marker.Play(); // 初始即启动帧循环动画
         if (InputMode == InputModes.Mouse) Input.MouseMode = Input.MouseModeEnum.Hidden;
+        _speedMax = 200f;
     }
 
     public override void _PhysicsProcess(double delta)

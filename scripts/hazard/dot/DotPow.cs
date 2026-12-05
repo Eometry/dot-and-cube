@@ -26,7 +26,6 @@ public partial class DotPow : DotBase
 	};
 
 	// ===== 内部变量 =====
-
 	private int _currentSegIdx;   // 当前径段索引，动点处于 Waypoints[i] 与 Waypoints[i+1] 的区间
 	private int _totalSeg;        // 总径段数，等于数组 _timeScales 的元素个数
 	private int _halfTotalSeg;    // _totalSeg 的一半，仅应用于 BackAndForth 下 start/end-point 的分段计算
@@ -70,10 +69,10 @@ public partial class DotPow : DotBase
 		{
 			case PathModes.ClosedLoop:
 				_timeEffective = (float)_time; // 闭环不需要折叠，直接使用
-				break;
+			break;
 			case PathModes.BackAndForth:
 				_timeEffective = (_time <= _timeForward) ? (float)_time : (_period - (float)_time);
-				break;
+			break;
 		}
         _currentSegIdx = (int)(_timeEffective / _stepTime) % _totalSeg;
 		

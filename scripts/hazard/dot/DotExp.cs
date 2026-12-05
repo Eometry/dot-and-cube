@@ -120,7 +120,6 @@ f(t) -> Lerp 插值比例 -> 预计算，乘以 INV_LN2 -> 最终数组
 				float domainLength = -Log2(Mathf.Min(0.005f, 1f / segmentLength)) / DecayRate;
 				_timeScales[Waypoints.Length - 1] = MoveTime / Mathf.Max(domainLength, 1.0f);
 			break;
-
 			case PathModes.BackAndForth:
 				// 往返：镜像映射
 				for (int i = Waypoints.Length - 1; i < _timeScales.Length; i++)
@@ -128,7 +127,6 @@ f(t) -> Lerp 插值比例 -> 预计算，乘以 INV_LN2 -> 最终数组
 					_timeScales[i] = _timeScales[_timeScales.Length - 1 - i];
 				}
 			break;
-
 			default:
 				GD.PushError("错误：未输入有效的路径模式。");
 				_isValid = false;
@@ -165,7 +163,6 @@ WaitTime 并不会冻结指数函数。动画在 MoveTime 后仍继续采样指�
 				startPoint = Waypoints[_currentSegIdx];
 				endPoint = Waypoints[(_currentSegIdx + 1) % Waypoints.Length];
 			break;
-
 			case PathModes.BackAndForth:
 				int index;
 				if (_currentSegIdx < Waypoints.Length - 1)

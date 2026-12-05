@@ -2,10 +2,14 @@ using Godot;
 
 public partial class DotBase : Hazard
 {
+	// ===== 内部变量 =====
     protected bool _isValid = false;           // 合法性检查
     protected float _period;                   // 周期
 	protected double _time = 0.0;              // 内部时间
+
+	// ===== 静态只读 =====
 	protected const float INV_LN2 = 1.442695f; // 1 / ln(2)
+
 	public override void _Ready()
 	{
 		Initialize();

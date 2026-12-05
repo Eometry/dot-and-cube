@@ -5,11 +5,3 @@
 
 [node name="DotBase" unique_id=1777528774 instance=ExtResource("1_na7vw")]
 script = ExtResource("2_2i0nt")
-Origin = Vector2(128, 128)
-HalfWaveCount = 5
-Amplitude = 128.0
-HalfWaveLength = 64.0
-HalfWavePeriod = 0.75
-InitialLinearProgress = 0.0
-PhaseOffsetDeg = 0.0
-RotationDeg = 0.0

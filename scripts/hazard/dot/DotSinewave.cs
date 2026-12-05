@@ -19,6 +19,10 @@ public partial class DotSinewave : DotBase
 	public float PhaseOffsetDeg { get; set; } = -90f;
 	[Export(PropertyHint.Range, "-180.0, 180.0, 0.1")] // 旋转角度（角度制，作用于 _dirLinear）
 	public float RotationDeg { get; set; } = 0f;
+	[Export] // 端点处是否减振
+	public bool VibrationDamping { get; set; } = false;
+	[Export] // 是否为非线性进程
+	public bool NonlinearProg { get; set; } = false;
 
 	// ===== 内部变量 =====
 	private Vector2 _dirLinear;    // 线性运动方向向量（乘以线性距离总长（半程））
@@ -26,6 +30,7 @@ public partial class DotSinewave : DotBase
 	private float _omega;          // 三角函数角频率
 	private float _phaseOffsetRad; // 初相位（弧度制）
 	private float _linearScale;    // 初线性位移动态比例
+	private float _amplitudeScale; // 振幅比例
 
 	protected override void Initialize()
 	{
@@ -46,6 +51,9 @@ public partial class DotSinewave : DotBase
 		}
 		_period = HalfWavePeriod * HalfWaveCount * 2;
 		_isValid = true;
+		
+		// 默认 _amplitudeScale 为 1
+		_amplitudeScale = 1f;
 
 		// 关于 _dirVibration
 		// 计算角频率
@@ -54,30 +62,37 @@ public partial class DotSinewave : DotBase
 		_phaseOffsetRad = Mathf.DegToRad(PhaseOffsetDeg);
 		// 方向向量 _dirVibration 乘以振幅
 		_dirVibration = Vector2.Down.Rotated(Mathf.DegToRad(RotationDeg)) * Amplitude;
-		// 初相位 → 振幅系数
-		float initialVibrationFactor = Mathf.Sin(_phaseOffsetRad);
 
 		// 关于 _dirLinear
 		// 线性距离总长（半程）
 		float distLinear = HalfWaveCount * HalfWaveLength;
 		// 方向向量 _dirLinear，与 _dirVibration 垂直，乘以线性距离总长
 		_dirLinear = Vector2.Right.Rotated(Mathf.DegToRad(RotationDeg)) * distLinear;
-		/*
-		初线性位移比例，根据三角波折叠推出分段函数 s(p)：
-		s = ┌ 2p,     0 ≤ p ≤ 0.5
-		    └ 2 - 2p, 0.5 ≤ p ≤ 1
-		这里写成了绝对值形式
-		*/
+/*
+初线性位移比例，根据三角波折叠推出分段函数 s(p)：
+s = ┌ 2p,     0 ≤ p ≤ 0.5
+    └ 2 - 2p, 0.5 ≤ p ≤ 1
+这里写成了绝对值形式
+*/
 		_linearScale = 1f - Mathf.Abs(2f * InitialLinearProg - 1f);
 
-		GlobalPosition = Origin + _dirVibration * initialVibrationFactor + _dirLinear * _linearScale;
+		UpdatePosition();
 	}
 
-    protected override void UpdatePosition()
-    {
+	protected override void UpdatePosition()
+	{
 		_linearScale = InitialLinearProg + (float)_time / _period;
-		if (_linearScale > 1f) _linearScale %= 1f;
-		_linearScale = 1f - Mathf.Abs(2f * _linearScale - 1f);
-		GlobalPosition = Origin + _dirVibration * Mathf.Sin((float)(_omega * _time + _phaseOffsetRad)) + _dirLinear * _linearScale;
+		if (_linearScale > 1f) _linearScale %= 1f; // 以防加上初进程后超出进程的范围 [0, 1)
+		_linearScale = NonlinearProg switch
+		{
+			false => 1f - Mathf.Abs(2f * _linearScale - 1f),
+			true  => 0.5f * Mathf.Sin(Mathf.Tau * (_linearScale - 0.25f)) + 0.5f
+		};
+
+		if (VibrationDamping)
+		{
+			_amplitudeScale = Mathf.Min(1f, 10f * Mathf.Min(_linearScale, 1f - _linearScale));
+		}
+		GlobalPosition = Origin + _dirVibration * _amplitudeScale * Mathf.Sin((float)(_omega * _time + _phaseOffsetRad)) + _dirLinear * _linearScale;
     }
 }

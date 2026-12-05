@@ -17,7 +17,7 @@ public partial class PlyBase : CharacterBody2D
 	protected float _jumpProgress = 0f;     // 跳跃进度，0 为起跳，1 为落回
 	protected Tween _hurtTween;             // 受击动画 Tween 对象
 	protected AudioListener2D _sndReceiver; // 2D 音效接收器
-	protected JumpParticles _jumpParticles;  // 跳跃粒子发射器
+	protected JumpParticles _jumpParticles; // 跳跃粒子发射器
 	protected static readonly Color OPAQUE = new(1, 1, 1, 1);      // 不透明
 	protected static readonly Color TRANSPARENT = new(1, 1, 1, 0); // 透明
 	protected static readonly Color HURT = new(1, 0.3f, 0.3f, 1);  // 暗红
@@ -26,7 +26,7 @@ public partial class PlyBase : CharacterBody2D
 	{
 		Initialize();
 		// 为子节点传参最大速度
-		_jumpParticles.SetSpeedMax(_speedMax);
+		_jumpParticles.GetSpeedMax(_speedMax);
 	}
 
 	// 虚方法：初始化（由 _Ready() 调用一次）

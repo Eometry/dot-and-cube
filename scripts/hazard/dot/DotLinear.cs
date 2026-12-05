@@ -80,17 +80,15 @@ public partial class DotLinear : DotBase
 				_accDist += Waypoints[Waypoints.Length - 1].DistanceTo(Waypoints[0]);
 				_accTimes[tableSize - 1] = _accDist / Speed;
 				_period = _accTimes[tableSize - 1];
-				break;
-
+			break;
 			case PathModes.BackAndForth:
 				_timeForward = _accDist / Speed;
 				_period = _timeForward * 2f;
-				break;
-
+			break;
 			default:
 				GD.PrintErr("错误：未输入有效的路径模式。");
 				_isValid = false;
-				break;
+			break;
 		}
 	}
 
@@ -113,15 +111,14 @@ public partial class DotLinear : DotBase
 	protected override void UpdatePosition()
 	{
 		// 确定路径模式
-		// TODO：优化架构，消除每帧的 switch 判断
 		switch (PathMode)
 		{
 			case PathModes.ClosedLoop:
 				_timeEffective = (float)_time; // 闭环不需要折叠，直接使用
-				break;
+			break;
 			case PathModes.BackAndForth:
 				_timeEffective = (_time <= _timeForward) ? (float)_time : (_period - (float)_time);
-				break;
+			break;
 		}
 		// 先更新当前线段指数
 		UpdateSegIdx();
