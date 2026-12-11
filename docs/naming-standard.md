@@ -72,7 +72,7 @@
 | 场景文件 | `snake_case` | `test_room.tscn` |
 | 资源文件 | `snake_case` | `snd_explosion.wav` |
 
-所有 Hazard 类的危险判定碰撞箱的 Area2D 节点均需要命名为 HazardArea。
+注：常量采用 UPPER_CASE 是笔者的个人偏好，有意偏离 .NET 惯例。
 
 ## 四、代码书写建议 Code Suggestions
 
@@ -103,7 +103,7 @@ if (_isValid) GlobalPosition = Waypoints[0];
 public float Speed { get; set; } = 150f;
 ```
 
-### 4. 长行换行
+### 4. 长句换行
 
 过长的语句可考虑换行，续行须缩进一级以表示语句未结束。三元运算符建议在 `?` 和 `:` 处换行。
 
@@ -124,6 +124,15 @@ public enum PathModes
     BackAndForth
 }
 ```
+```csharp
+return Power switch
+{
+	2 => x2,
+	3 => x2 * x,
+	4 => x2 * x2,
+	_ => Mathf.Pow(x, Power)
+};
+```
 
 ### 6. case-break 缩进
 
@@ -135,3 +144,5 @@ case PathModes.BackAndForth:
     _period = _timeForward * 2f;
 break;
 ```
+
+所有 Hazard 类的危险判定碰撞箱的 Area2D 节点均需要命名为 HazardArea。
