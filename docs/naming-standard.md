@@ -1,7 +1,7 @@
 # 命名规范 Naming Standard
 
 ## 一、缩写 Abbreviation
-缩写通常适用于复合单词的变量或对象命名；对于常用且长度较短的单个单词，优先考虑使用完整单词。
+缩写通常适用于复合单词的变量或对象命名；对于不常用且长度较短的单个单词，优先考虑使用完整单词。
 
 ### 1. 对象名称 Objects
 | Abbr. | Full Term | 含义 |
@@ -73,3 +73,65 @@
 | 资源文件 | `snake_case` | `snd_explosion.wav` |
 
 所有 Hazard 类的危险判定碰撞箱的 Area2D 节点均需要命名为 HazardArea。
+
+## 四、代码书写建议 Code Suggestions
+
+### 1. 大括号风格
+
+全局采用 Allman 风格，即大括号独立成行。
+
+```csharp
+void ThisIsAMethod(int num)
+{
+    // Method Body
+}
+```
+
+### 2. 单语句 if 省略大括号
+
+若 `if` 后为较短的单语句，省略大括号并与 `if` 同行。
+
+```csharp
+if (_isValid) GlobalPosition = Waypoints[0];
+```
+
+### 3. 自动属性同行书写
+
+属性声明后的 `{ get; set; }` 与属性声明写在同一行。
+
+```csharp
+public float Speed { get; set; } = 150f;
+```
+
+### 4. 长行换行
+
+过长的语句可考虑换行，续行须缩进一级以表示语句未结束。三元运算符建议在 `?` 和 `:` 处换行。
+
+```csharp
+int tableSize = PathMode == PathModes.ClosedLoop
+    ? Waypoints.Length + 1
+    : Waypoints.Length;
+```
+
+### 5. 枚举与 switch 的尾项逗号
+
+枚举成员与 switch 表达式的最后一项**不加**逗号。
+
+```csharp
+public enum PathModes
+{
+    ClosedLoop,
+    BackAndForth
+}
+```
+
+### 6. case-break 缩进
+
+`break;` 与所属 `case` 保持同一缩进层级，`case` 内部的语句在此基础上再缩进一级。
+
+```csharp
+case PathModes.BackAndForth:
+    _timeForward = _accDist / Speed;
+    _period = _timeForward * 2f;
+break;
+```
