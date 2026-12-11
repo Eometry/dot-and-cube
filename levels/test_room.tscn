@@ -124,8 +124,16 @@ RotationDeg = 180.0
 
 [node name="DotPow1" parent="." unique_id=1925819873 instance=ExtResource("8_y5wqh")]
 position = Vector2(356, 36)
-Power = 3
-MoveTime = 0.75
+Power = 4
+MoveTime = 0.5
+WaitTime = 0.25
+PathMode = 0
+Waypoints = PackedVector2Array(64, 512, 192, 512, 192, 640, 64, 640)
+
+[node name="DotPow2" parent="." unique_id=794330941 instance=ExtResource("8_y5wqh")]
+position = Vector2(356, 36)
+Power = 2
+MoveTime = 0.5
 WaitTime = 0.5
 PathMode = 1
-Waypoints = PackedVector2Array(350, 200, 200, 459.81, 500, 459.81)
+Waypoints = PackedVector2Array(256, 512, 384, 512, 512, 512)

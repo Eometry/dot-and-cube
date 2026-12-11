@@ -45,16 +45,16 @@ public partial class DotEllipse : DotBase
         _omega = Mathf.Tau / _period;
         // 初始角弧度
         _initialAngleRad = Mathf.DegToRad(InitialAngleDeg);
-        // 初始坐标，椭圆的三角表示
-		(float sinValue, float cosValue) = Mathf.SinCos(_initialAngleRad);
-        Vector2 initialPosition = new(XRadius * cosValue, YRadius * sinValue);
-        GlobalPosition = OrbitCenter + initialPosition;
-
         // 旋转方向，逆时针 = 1，顺时针 = -1
 		int rotationDirection = RotationDirection == RotationDirs.Clockwise
 			? -1
 			: 1;
         _omega *= rotationDirection;
+
+        // 初始坐标，椭圆的三角表示
+		(float sinValue, float cosValue) = Mathf.SinCos(_initialAngleRad);
+        Vector2 initialPosition = new(XRadius * cosValue, YRadius * sinValue);
+        GlobalPosition = OrbitCenter + initialPosition;
     }
 
 	// 方法：更新坐标

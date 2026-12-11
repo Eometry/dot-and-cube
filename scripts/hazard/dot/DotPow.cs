@@ -1,4 +1,3 @@
-using System.Linq.Expressions;
 using Godot;
 
 public partial class DotPow : DotBase
@@ -27,11 +26,11 @@ public partial class DotPow : DotBase
 	};
 
 	// ===== 内部变量 =====
-	private int _totalSeg;        // 总径段数，等于数组 Waypoints 的元素个数
-	private int _halfTotalSeg;    // _totalSeg 的一半，仅应用于 BackAndForth 下 start/end-point 的分段计算
-	private float _invMoveTime;   // 预计算 MoveTime 的倒数
-	private float _stepTime;      // 每步（径段）时间，等于 MoveTime + WaitTime
-	private float _powScale;      // 预计算幂 Mathf.Pow(2, Power - 1)
+	private int _totalSeg;      // 总径段数，等于数组 Waypoints 的元素个数
+	private int _halfTotalSeg;  // _totalSeg 的一半，仅应用于 BackAndForth 下 start/end-point 的分段计算
+	private float _invMoveTime; // 预计算 MoveTime 的倒数
+	private float _stepTime;    // 每步（径段）时间，等于 MoveTime + WaitTime
+	private float _powScale;    // 预计算幂 Mathf.Pow(2, Power - 1)
 
 	protected override void Initialize()
 	{
@@ -60,6 +59,22 @@ public partial class DotPow : DotBase
 		if (_isValid) GlobalPosition = Waypoints[0];
 	}
 
+	// 方法：快速幂
+	private float FastPow(float x)
+	{
+		float x2 = x * x;
+		return Power switch
+		{
+			2 => x2,
+			3 => x2 * x,
+			4 => x2 * x2,
+			5 => x2 * x2 * x,
+			6 => x2 * x2 * x2,
+			7 => x2 * x2 * x2 * x,
+			_ => Mathf.Pow(x, Power)
+		};
+	}
+
     protected override void UpdatePosition()
     {
 		// 当前径段索引，动点处于 Waypoints[i] 与 Waypoints[i + 1] 的区间
@@ -67,8 +82,13 @@ public partial class DotPow : DotBase
 		//径段内归一化时间（大于 1 时即处于 WaitTime）
 		float segTime = (float)_time - _stepTime * currentSegIdx;
 		// 钳制边界点
-		if (currentSegIdx >= _totalSeg) { currentSegIdx = 0; segTime = 0f; }
+		if (currentSegIdx >= _totalSeg)
+		{
+			currentSegIdx = 0;
+			segTime = 0f;
+		}
 
+		// 插值端点
 		(Vector2 startpoint, Vector2 endpoint) = PathMode switch
 		{
 			PathModes.ClosedLoop => currentSegIdx != _totalSeg - 1
@@ -88,7 +108,7 @@ s(t) = │ 1 - 0.5 (2 - 2t)ⁿ, 0.5 < t ＜ 1
 		float segProg;
 		if (segTime <= 0.5f * MoveTime)
 		{
-    		segProg = _powScale * Mathf.Pow(segTime * _invMoveTime, Power);
+    		segProg = _powScale * FastPow(segTime * _invMoveTime);
 		}
 		else if (segTime >= MoveTime)
 		{
@@ -96,7 +116,7 @@ s(t) = │ 1 - 0.5 (2 - 2t)ⁿ, 0.5 < t ＜ 1
 		}
 		else
 		{
-		    segProg = 1.0f - Mathf.Pow(2.0f - 2.0f * segTime * _invMoveTime, Power) * 0.5f;
+		    segProg = 1.0f - FastPow(2.0f - 2.0f * segTime * _invMoveTime) * 0.5f;
 		}
 
 		GlobalPosition = startpoint.Lerp(endpoint, segProg);
