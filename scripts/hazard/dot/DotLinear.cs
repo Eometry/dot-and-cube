@@ -50,9 +50,10 @@ public partial class DotLinear : DotBase
 	private void BuildTimetable()
 	{
 		_accDist = 0f;
+		// 时间表容量
 		int tableSize = PathMode == PathModes.ClosedLoop
-		? Waypoints.Length + 1
-		: Waypoints.Length; //时间表大小
+			? Waypoints.Length + 1
+			: Waypoints.Length;
 		_accTimes = new float[tableSize];
 		_accTimes[0] = 0f; // 起始时间 0
 		for (int i = 0; i < Waypoints.Length - 1; i++)

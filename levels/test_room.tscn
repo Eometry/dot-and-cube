@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://cjr30nbhi5xqf" path="res://scenes/hazard/dot_ellipse.tscn" id="4_e6vom"]
 [ext_resource type="PackedScene" uid="uid://dv4hfqp7c1wqw" path="res://scenes/hazard/dot_exp.tscn" id="5_e6vom"]
 [ext_resource type="PackedScene" uid="uid://dy3elgqsn0dwb" path="res://scenes/hazard/dot_petal.tscn" id="7_wyybw"]
+[ext_resource type="PackedScene" uid="uid://dkg1a2virqtc7" path="res://scenes/hazard/dot_pow.tscn" id="8_y5wqh"]
 
 [node name="TestRoom" type="Node2D" unique_id=1944110412]
 
@@ -120,3 +121,11 @@ MaxRadius = 128.0
 PetalPeriod = 1.25
 PhaseOffsetDeg = 0.0
 RotationDeg = 180.0
+
+[node name="DotPow1" parent="." unique_id=1925819873 instance=ExtResource("8_y5wqh")]
+position = Vector2(356, 36)
+Power = 3
+MoveTime = 0.75
+WaitTime = 0.5
+PathMode = 1
+Waypoints = PackedVector2Array(350, 200, 200, 459.81, 500, 459.81)

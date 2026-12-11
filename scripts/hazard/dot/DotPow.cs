@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Godot;
 
 public partial class DotPow : DotBase
@@ -26,11 +27,8 @@ public partial class DotPow : DotBase
 	};
 
 	// ===== 内部变量 =====
-	private int _currentSegIdx;   // 当前径段索引，动点处于 Waypoints[i] 与 Waypoints[i+1] 的区间
-	private int _totalSeg;        // 总径段数，等于数组 _timeScales 的元素个数
+	private int _totalSeg;        // 总径段数，等于数组 Waypoints 的元素个数
 	private int _halfTotalSeg;    // _totalSeg 的一半，仅应用于 BackAndForth 下 start/end-point 的分段计算
-	private float _timeForward;   // 正向时间，仅应用于 BackAndForth，等于半周期
-	private float _timeEffective; // 有效时间，在 BackAndForth 的情况下使用三角波折叠映射进度
 	private float _invMoveTime;   // 预计算 MoveTime 的倒数
 	private float _stepTime;      // 每步（径段）时间，等于 MoveTime + WaitTime
 	private float _powScale;      // 预计算幂 Mathf.Pow(2, Power - 1)
@@ -52,10 +50,9 @@ public partial class DotPow : DotBase
 		_totalSeg = PathMode == PathModes.ClosedLoop
     		? Waypoints.Length
     		: 2 * (Waypoints.Length - 1);
+		_halfTotalSeg = _totalSeg / 2;
 		_stepTime = MoveTime + WaitTime;
 		_period = _stepTime * _totalSeg;
-		_timeForward = _period / 2;
-		_currentSegIdx = 0;
 
 		_powScale = Mathf.Pow(2, Power - 1);
 		_invMoveTime = 1.0f / MoveTime;
@@ -65,29 +62,23 @@ public partial class DotPow : DotBase
 
     protected override void UpdatePosition()
     {
-		switch (PathMode)
+		// 当前径段索引，动点处于 Waypoints[i] 与 Waypoints[i + 1] 的区间
+		int currentSegIdx = (int)(_time / _stepTime);
+		//径段内归一化时间（大于 1 时即处于 WaitTime）
+		float segTime = (float)_time - _stepTime * currentSegIdx;
+		// 钳制边界点
+		if (currentSegIdx >= _totalSeg) { currentSegIdx = 0; segTime = 0f; }
+
+		(Vector2 startpoint, Vector2 endpoint) = PathMode switch
 		{
-			case PathModes.ClosedLoop:
-				_timeEffective = (float)_time; // 闭环不需要折叠，直接使用
-			break;
-			case PathModes.BackAndForth:
-				_timeEffective = (_time <= _timeForward) ? (float)_time : (_period - (float)_time);
-			break;
-		}
-        _currentSegIdx = (int)(_timeEffective / _stepTime) % _totalSeg;
-		
-		// _currentSegIdx % _halfTotalSeg 永远落在 [0, n−2]，杜绝索引越界（?）
-		Vector2 startpoint = PathMode == PathModes.ClosedLoop
-			? Waypoints[_currentSegIdx]
-			: _currentSegIdx < _halfTotalSeg
-				? Waypoints[_currentSegIdx % _halfTotalSeg]
-				: Waypoints[_currentSegIdx % _halfTotalSeg + 1];
-		Vector2 endpoint = PathMode == PathModes.ClosedLoop
-			? Waypoints[(_currentSegIdx + 1) % _totalSeg]
-			: _currentSegIdx < _halfTotalSeg
-				? Waypoints[_currentSegIdx % _halfTotalSeg + 1]
-				: Waypoints[_currentSegIdx % _halfTotalSeg];
-				float segTime = _timeEffective - _stepTime * _currentSegIdx;
+			PathModes.ClosedLoop => currentSegIdx != _totalSeg - 1
+				? (Waypoints[currentSegIdx], Waypoints[currentSegIdx + 1])
+				: (Waypoints[currentSegIdx], Waypoints[0]),
+			PathModes.BackAndForth => currentSegIdx <= _halfTotalSeg - 1
+				? (Waypoints[currentSegIdx], Waypoints[currentSegIdx + 1])
+				: (Waypoints[_totalSeg - currentSegIdx], Waypoints[_totalSeg - 1 - currentSegIdx]),
+			_ => (Vector2.Zero, Vector2.Zero)
+		};
 /*
 插值比例 segProg 为三段分段函数 s(t)，其中 s 为segProg，t 为 segTime / MoveTime，n 为 Power：
        ┌ 2ⁿ⁻¹ × tⁿ,         0 ≤ t ≤ 0.5

@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://d3bemwkyfbj44"]
 
 [ext_resource type="PackedScene" uid="uid://bqdsyoy2waoba" path="res://scenes/hazard/dot.tscn" id="1_na7vw"]
-[ext_resource type="Script" uid="uid://ycp7adysepry" path="res://scripts/hazard/dot/DotSinewave.cs" id="2_2i0nt"]
+[ext_resource type="Script" uid="uid://c0sr55rteoyo2" path="res://scripts/hazard/dot/DotSinewave.cs" id="2_2i0nt"]
 
-[node name="DotBase" unique_id=1777528774 instance=ExtResource("1_na7vw")]
+[node name="DotSinewave" unique_id=1777528774 instance=ExtResource("1_na7vw")]
 script = ExtResource("2_2i0nt")
