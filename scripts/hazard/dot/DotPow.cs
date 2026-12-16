@@ -36,12 +36,12 @@ public partial class DotPow : DotBase
 	{
 		if (Waypoints.Length < 2)
 		{
-			GD.PushError("错误：列表 Waypoints 至少需要 2 个元素。");
+			GD.PrintErr("错误：列表 Waypoints 至少需要 2 个元素。");
 			return;
 		}
 		if (MoveTime <= 0.01f || WaitTime < 0f)
 		{
-			GD.PushError("错误：移动时间或停顿时间必须大于 0。");
+			GD.PrintErr("错误：移动时间或停顿时间必须大于 0。");
 			return;
 		}
 		_isValid = true;

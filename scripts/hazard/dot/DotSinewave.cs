@@ -83,16 +83,23 @@ s = ┌ 2p,     0 ≤ p ≤ 0.5
 	{
 		_linearScale = InitialLinearProg + (float)_time / _period;
 		if (_linearScale > 1f) _linearScale %= 1f; // 以防加上初进程后超出进程的范围 [0, 1)
-		_linearScale = NonlinearProg switch
+		switch (NonlinearProg)
 		{
-			false => 1f - Mathf.Abs(2f * _linearScale - 1f),
-			true  => 0.5f * Mathf.Sin(Mathf.Tau * (_linearScale - 0.25f)) + 0.5f
-		};
+			case false:
+				_linearScale = 1f - Mathf.Abs(2f * _linearScale - 1f);
+			break;
+			case true:
+				// sin(2π(x - 0.25f)) / 2 + 0.5f 可化简为 sin^2 πx
+				float sinValue = Mathf.Sin(Mathf.Pi * _linearScale);
+				_linearScale = sinValue * sinValue;
+			break;
+		}
 
 		if (VibrationDamping)
 		{
 			_amplitudeScale = Mathf.Min(1f, 10f * Mathf.Min(_linearScale, 1f - _linearScale));
 		}
+		
 		GlobalPosition = Origin + _dirVibration * _amplitudeScale * Mathf.Sin((float)(_omega * _time + _phaseOffsetRad)) + _dirLinear * _linearScale;
     }
 }

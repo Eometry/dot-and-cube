@@ -11,7 +11,7 @@ public partial class DotEllipse : DotBase
     public float YRadius { get; set; } = 120f;
     [Export] // 周期
     public float Period { get; set; } = 2f;
-    [Export] // 初始角度（角度制）
+    [Export(PropertyHint.Range, "-180.0, 180.0, 0.1")] // 初始角度（角度制）
     public float InitialAngleDeg { get; set; } = 0f;
     public enum RotationDirs
     {
@@ -46,15 +46,15 @@ public partial class DotEllipse : DotBase
         // 初始角弧度
         _initialAngleRad = Mathf.DegToRad(InitialAngleDeg);
         // 旋转方向，逆时针 = 1，顺时针 = -1
-		int rotationDirection = RotationDirection == RotationDirs.Clockwise
+		int rotationDir = RotationDirection == RotationDirs.Clockwise
 			? -1
 			: 1;
-        _omega *= rotationDirection;
+        _omega *= rotationDir;
 
         // 初始坐标，椭圆的三角表示
 		(float sinValue, float cosValue) = Mathf.SinCos(_initialAngleRad);
-        Vector2 initialPosition = new(XRadius * cosValue, YRadius * sinValue);
-        GlobalPosition = OrbitCenter + initialPosition;
+        Vector2 initialPos = new(XRadius * cosValue, YRadius * sinValue);
+        GlobalPosition = OrbitCenter + initialPos;
     }
 
 	// 方法：更新坐标
@@ -62,7 +62,7 @@ public partial class DotEllipse : DotBase
 	{
 		float angle = (float)(_omega * _time + _initialAngleRad);
 		(float sinValue, float cosValue) = Mathf.SinCos(angle);
-		Vector2 distance = new(cosValue * XRadius, sinValue * YRadius);
-		GlobalPosition = OrbitCenter + distance;
+		Vector2 dist = new(cosValue * XRadius, sinValue * YRadius);
+		GlobalPosition = OrbitCenter + dist;
 	}
 }

@@ -36,12 +36,12 @@ public partial class DotExp : DotBase
 	{
 		if (Waypoints.Length < 2)
 		{
-			GD.PushError("错误：列表 Waypoints 至少需要 2 个元素。");
+			GD.PrintErr("错误：列表 Waypoints 至少需要 2 个元素。");
 			return;
 		}
 		if (MoveTime <= 0.01f || WaitTime < 0f)
 		{
-			GD.PushError("错误：移动时间或停顿时间必须大于 0。");
+			GD.PrintErr("错误：移动时间或停顿时间必须大于 0。");
 			return;
 		}
 		_isValid = true;
@@ -164,20 +164,20 @@ WaitTime 并不会冻结指数函数。动画在 MoveTime 后仍继续采样指�
 				endPoint = Waypoints[(_currentSegIdx + 1) % Waypoints.Length];
 			break;
 			case PathModes.BackAndForth:
-				int index;
+				int idx;
 				if (_currentSegIdx < Waypoints.Length - 1)
     			{
         			// 正向
-        			index = _currentSegIdx;
-        			startPoint = Waypoints[index];
-        			endPoint = Waypoints[index + 1];
+        			idx = _currentSegIdx;
+        			startPoint = Waypoints[idx];
+        			endPoint = Waypoints[idx + 1];
     			}
     			else
     			{
         			// 返向：镜像映射
-        			index = _totalSeg - 1 - _currentSegIdx;
-        			startPoint = Waypoints[index + 1];
-        			endPoint = Waypoints[index];
+        			idx = _totalSeg - 1 - _currentSegIdx;
+        			startPoint = Waypoints[idx + 1];
+        			endPoint = Waypoints[idx];
     			}
 			break;
 		}

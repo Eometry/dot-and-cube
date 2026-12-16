@@ -81,7 +81,7 @@
 全局采用 Allman 风格，即大括号独立成行。
 
 ```csharp
-void ThisIsAMethod(int num)
+protected void ThisIsAMethod(int x, bool isValid)
 {
     // Method Body
 }
@@ -127,10 +127,10 @@ public enum PathModes
 ```csharp
 return Power switch
 {
-	2 => x2,
-	3 => x2 * x,
-	4 => x2 * x2,
-	_ => Mathf.Pow(x, Power)
+    2 => x * x,
+    3 => x * x * x,
+    4 => x * x * x * x,
+    _ => Mathf.Pow(x, Power)
 };
 ```
 
@@ -139,10 +139,13 @@ return Power switch
 `break;` 与所属 `case` 保持同一缩进层级，`case` 内部的语句在此基础上再缩进一级。
 
 ```csharp
-case PathModes.BackAndForth:
-    _timeForward = _accDist / Speed;
-    _period = _timeForward * 2f;
-break;
+switch (PathMode)
+{
+    case PathModes.BackAndForth:
+        _timeForward = _accDist / Speed;
+        _period = _timeForward * 2f;
+    break;
+}
 ```
 
 所有 Hazard 类的危险判定碰撞箱的 Area2D 节点均需要命名为 HazardArea。
