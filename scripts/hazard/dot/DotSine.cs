@@ -40,9 +40,9 @@ public partial class DotSine : DotBase
 		_dir = new(cosValue, sinValue);
 		_dir *= Amplitude;
 		// 按照初相位设置初始位置
-		float initialRotation = Mathf.Sin(_phaseOffsetRad);
+		float initRotation = Mathf.Sin(_phaseOffsetRad);
 
-		GlobalPosition = Center + _dir * initialRotation;
+		GlobalPosition = Center + _dir * initRotation;
 	}
 
 	// 方法：更新坐标

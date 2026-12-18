@@ -22,7 +22,7 @@ public partial class DotEllipse : DotBase
     public RotationDirs RotationDirection { get; set; } = RotationDirs.Counterclockwise;
     
     // ===== 内部变量 =====
-    private float _initialAngleRad; // 初始角度（弧度制）
+    private float _initAngleRad; // 初始角度（弧度制）
     private float _omega;           // 三角函数角速度
 
     protected override void Initialize()
@@ -44,7 +44,7 @@ public partial class DotEllipse : DotBase
         // 计算角速度 ω = 2π / T
         _omega = Mathf.Tau / _period;
         // 初始角弧度
-        _initialAngleRad = Mathf.DegToRad(InitialAngleDeg);
+        _initAngleRad = Mathf.DegToRad(InitialAngleDeg);
         // 旋转方向，逆时针 = 1，顺时针 = -1
 		int rotationDir = RotationDirection == RotationDirs.Clockwise
 			? -1
@@ -52,15 +52,15 @@ public partial class DotEllipse : DotBase
         _omega *= rotationDir;
 
         // 初始坐标，椭圆的三角表示
-		(float sinValue, float cosValue) = Mathf.SinCos(_initialAngleRad);
-        Vector2 initialPos = new(XRadius * cosValue, YRadius * sinValue);
-        GlobalPosition = OrbitCenter + initialPos;
+		(float sinValue, float cosValue) = Mathf.SinCos(_initAngleRad);
+        Vector2 initPos = new(XRadius * cosValue, YRadius * sinValue);
+        GlobalPosition = OrbitCenter + initPos;
     }
 
 	// 方法：更新坐标
 	protected override void UpdatePosition()
 	{
-		float angle = (float)(_omega * _time + _initialAngleRad);
+		float angle = (float)(_omega * _time + _initAngleRad);
 		(float sinValue, float cosValue) = Mathf.SinCos(angle);
 		Vector2 dist = new(cosValue * XRadius, sinValue * YRadius);
 		GlobalPosition = OrbitCenter + dist;

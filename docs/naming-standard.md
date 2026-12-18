@@ -36,6 +36,7 @@
 | `exp` | exponential | 指数 |
 | `pow` | power | 幂 |
 | `acc` | accumulated | 累计量 |
+| `init` | initial | 初始 |
 
 ### 4. 单位与量纲 Units & Dimensions
 | Abbr. | Full Term | 含义 |

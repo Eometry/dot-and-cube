@@ -14,7 +14,7 @@ public partial class DotSinewave : DotBase
 	[Export] // 半波周期
 	public float HalfWavePeriod { get; set; } = 0.75f;
 	[Export(PropertyHint.Range, "0.00, 0.99, 0.01")]   // 初线性进程，0 → 原点，0.5 → 折返点
-	public float InitialLinearProg { get; set; } = 0f;
+	public float InitLinearProg { get; set; } = 0f;
 	[Export(PropertyHint.Range, "-180.0, 180.0, 0.1")] // 初相位（角度制，作用于 _dirVibration）
 	public float PhaseOffsetDeg { get; set; } = -90f;
 	[Export(PropertyHint.Range, "-180.0, 180.0, 0.1")] // 旋转角度（角度制，作用于 _dirLinear）
@@ -74,14 +74,14 @@ s = ┌ 2p,     0 ≤ p ≤ 0.5
     └ 2 - 2p, 0.5 ≤ p ≤ 1
 这里写成了绝对值形式
 */
-		_linearScale = 1f - Mathf.Abs(2f * InitialLinearProg - 1f);
+		_linearScale = 1f - Mathf.Abs(2f * InitLinearProg - 1f);
 
 		UpdatePosition();
 	}
 
 	protected override void UpdatePosition()
 	{
-		_linearScale = InitialLinearProg + (float)_time / _period;
+		_linearScale = InitLinearProg + (float)_time / _period;
 		if (_linearScale > 1f) _linearScale %= 1f; // 以防加上初进程后超出进程的范围 [0, 1)
 		switch (NonlinearProg)
 		{
