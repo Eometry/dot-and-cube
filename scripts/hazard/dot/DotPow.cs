@@ -36,12 +36,12 @@ public partial class DotPow : DotBase
 	{
 		if (Waypoints.Length < 2)
 		{
-			GD.PrintErr("错误：列表 Waypoints 至少需要 2 个元素。");
+			GD.PrintErr($"{Name} 至少需要 2 个路径点坐标。");
 			return;
 		}
 		if (MoveTime <= 0.01f || WaitTime < 0f)
 		{
-			GD.PrintErr("错误：移动时间或停顿时间必须大于 0。");
+			GD.PrintErr($"{Name} 的移动时间或停顿时间必须大于 0。");
 			return;
 		}
 		_isValid = true;
@@ -77,7 +77,7 @@ public partial class DotPow : DotBase
 
     protected override void UpdatePosition()
     {
-		// 当前径段索引，动点处于 Waypoints[i] 与 Waypoints[i + 1] 的区间
+		// 首先更新当前径段索引，动点处于 Waypoints[i] 与 Waypoints[i + 1] 的径段上
 		int currentSegIdx = (int)(_time / _stepTime);
 		//径段内归一化时间（大于 1 时即处于 WaitTime）
 		float segTime = (float)_time - _stepTime * currentSegIdx;

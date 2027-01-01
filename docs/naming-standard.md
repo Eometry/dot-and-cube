@@ -55,6 +55,12 @@
 | `snd` | sound | 音效 |
 | `vox` | voice | 语音音效 |
 
+### 2. 美术资源 Artwork Resources
+| Abbr. | Full Term | 含义 |
+| :--- | :--- | :--- |
+| `bg` | background | 背景 |
+| `tm` | tilemap | 地块 |
+
 ## 三、字符大小写规范 Casing Conventions
 
 | Object | Casing | Example |

@@ -27,12 +27,12 @@ public partial class DotPetal : DotBase
     {
 		if (PetalPeriod <= 0.01f)
 		{
-			GD.PrintErr("每瓣周期必须大于 0。");
+			GD.PrintErr($"{Name} 的每瓣周期必须大于 0。");
 			return;
 		}
 		if (PetalCount < 3 || PetalCount > 20)
 		{
-			GD.PrintErr("花瓣数过小或过大。");
+			GD.PrintErr($"{Name} 的花瓣数过多或过少。");
 			return;
 		}
 		_isValid = true;

@@ -23,7 +23,7 @@ public partial class DotSine : DotBase
 	{
 		if (Period <= 0.01f)
 		{
-			GD.PrintErr("周期必须大于 0。");
+			GD.PrintErr($"{Name} 的周期必须大于 0。");
 			return;
 		}
 		_isValid = true;

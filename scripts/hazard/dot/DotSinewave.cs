@@ -36,17 +36,22 @@ public partial class DotSinewave : DotBase
 	{
 		if (HalfWaveCount < 1)
 		{
-			GD.PrintErr("半波长数量必须大于等于 1。");
+			GD.PrintErr($"{Name} 的半波长数量必须大于等于 1。");
 			return;
 		}
 		if (HalfWaveLength <= 0.01f)
 		{
-			GD.PrintErr("半波长长度必须大于 0。");
+			GD.PrintErr($"{Name} 的半波长长度必须大于 0。");
 			return;
 		}
 		if (HalfWavePeriod <= 0.01f)
 		{
-			GD.PrintErr("半周期必须大于 0。");
+			GD.PrintErr($"{Name} 的半周期必须大于 0。");
+			return;
+		}
+		if (InitLinearProg < 0f)
+		{
+			GD.PrintErr($"{Name} 的初线性进程必须大于 0。");
 			return;
 		}
 		_period = HalfWavePeriod * HalfWaveCount * 2;
@@ -58,7 +63,7 @@ public partial class DotSinewave : DotBase
 		// 关于 _dirVibration
 		// 计算角频率
 		_omega = Mathf.Pi / HalfWavePeriod;
-		// 初相位弧度
+		// 计算初相位弧度
 		_phaseOffsetRad = Mathf.DegToRad(PhaseOffsetDeg);
 		// 方向向量 _dirVibration 乘以振幅
 		_dirVibration = Vector2.Down.Rotated(Mathf.DegToRad(RotationDeg)) * Amplitude;
@@ -72,10 +77,8 @@ public partial class DotSinewave : DotBase
 初线性位移比例，根据三角波折叠推出分段函数 s(p)：
 s = ┌ 2p,     0 ≤ p ≤ 0.5
     └ 2 - 2p, 0.5 ≤ p ≤ 1
-这里写成了绝对值形式
+这里写成了绝对值形式。
 */
-		_linearScale = 1f - Mathf.Abs(2f * InitLinearProg - 1f);
-
 		UpdatePosition();
 	}
 
@@ -94,7 +97,13 @@ s = ┌ 2p,     0 ≤ p ≤ 0.5
 				_linearScale = sinValue * sinValue;
 			break;
 		}
-
+/*
+包络图像 s(p)：
+    ┌ 10p,       0 ≤ x ≤ 0.1
+s = │ 1,         0.1 < x < 0.9
+    └ 10(1 - p), 0.9 ≤ p ≤ 1
+注意 _linearScale 已经进行了镜像折叠，所以只有三段。
+*/
 		if (VibrationDamping)
 		{
 			_amplitudeScale = Mathf.Min(1f, 10f * Mathf.Min(_linearScale, 1f - _linearScale));

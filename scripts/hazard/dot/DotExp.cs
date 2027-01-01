@@ -30,18 +30,17 @@ public partial class DotExp : DotBase
 	private float[] _timeScales; // 时间缩放系数表
 	private float _stepTime;     // 每步（径段）时间，等于 MoveTime + WaitTime
 	private int _totalSeg;       // 总径段数，等于数组 _timeScales 的元素个数
-	private int _currentSegIdx;  // 当前径段索引，动点处于 Waypoints[i] 与 Waypoints[i+1] 的区间
 
 	protected override void Initialize()
 	{
 		if (Waypoints.Length < 2)
 		{
-			GD.PrintErr("错误：列表 Waypoints 至少需要 2 个元素。");
+			GD.PrintErr($"{Name} 至少需要 2 个路径点坐标。");
 			return;
 		}
 		if (MoveTime <= 0.01f || WaitTime < 0f)
 		{
-			GD.PrintErr("错误：移动时间或停顿时间必须大于 0。");
+			GD.PrintErr($"{Name} 的移动时间或停顿时间必须大于 0。");
 			return;
 		}
 		_isValid = true;
@@ -53,7 +52,6 @@ public partial class DotExp : DotBase
 
 		_stepTime = MoveTime + WaitTime;
 		_period = _stepTime * _totalSeg;
-		_currentSegIdx = 0;
 
 		BuildScaleTable();
 		if (_isValid) GlobalPosition = Waypoints[0];
@@ -94,7 +92,7 @@ f(t) -> Lerp 插值比例 -> 预计算，乘以 INV_LN2 -> 最终数组
 			float segmentLength = Waypoints[i].DistanceTo(Waypoints[i + 1]);
 			if (segmentLength <= 0.01f)
 			{
-				GD.PushError($"错误：Waypoints[{i}] 与 Waypoints[{i + 1}] 坐标重合或距离过近。");
+				GD.PrintErr($"{Name} 的 Waypoints[{i}] 与 Waypoints[{i + 1}] 坐标重合或距离过近。");
 				_isValid = false;
 				return;
 			}
@@ -113,7 +111,7 @@ f(t) -> Lerp 插值比例 -> 预计算，乘以 INV_LN2 -> 最终数组
 				float segmentLength = Waypoints[Waypoints.Length - 1].DistanceTo(Waypoints[0]);
 				if (segmentLength <= 0.01f)
 				{
-					GD.PushError("错误：Closed Loop 路径模式下，最后一个节点与起点坐标重合或距离过近。");
+					GD.PrintErr($"{Name} 在闭环路径模式下，最后一个节点与起点坐标重合或距离过近。");
 					_isValid = false;
 					return;
 				}
@@ -128,7 +126,7 @@ f(t) -> Lerp 插值比例 -> 预计算，乘以 INV_LN2 -> 最终数组
 				}
 			break;
 			default:
-				GD.PushError("错误：未输入有效的路径模式。");
+				GD.PrintErr($"{Name} 未输入有效的路径模式。");
 				_isValid = false;
 			break;
 		}
@@ -148,34 +146,34 @@ WaitTime 并不会冻结指数函数。动画在 MoveTime 后仍继续采样指�
 */
 	protected override void UpdatePosition()
 	{
-		// 首先更新当前径段索引
-		UpdateSegmentIndex();
+		// 首先更新当前径段索引，动点处于 Waypoints[i] 与 Waypoints[i + 1] 的径段上
+		int currentSegIdx = (int)(_time / _stepTime);
 		// 始/末路径点坐标
 		Vector2 startPoint = Vector2.Zero;
 		Vector2 endPoint   = Vector2.Zero;
 		// 径段上的有效时间
-		float timeEffective = (float)_time - _currentSegIdx * _stepTime;
+		float timeEffective = (float)_time - currentSegIdx * _stepTime;
 		// 插值比例
 		float segProg;
 		switch (PathMode)
 		{
 			case PathModes.ClosedLoop:
-				startPoint = Waypoints[_currentSegIdx];
-				endPoint = Waypoints[(_currentSegIdx + 1) % Waypoints.Length];
+				startPoint = Waypoints[currentSegIdx];
+				endPoint = Waypoints[(currentSegIdx + 1) % Waypoints.Length];
 			break;
 			case PathModes.BackAndForth:
 				int idx;
-				if (_currentSegIdx < Waypoints.Length - 1)
+				if (currentSegIdx < Waypoints.Length - 1)
     			{
         			// 正向
-        			idx = _currentSegIdx;
+        			idx = currentSegIdx;
         			startPoint = Waypoints[idx];
         			endPoint = Waypoints[idx + 1];
     			}
     			else
     			{
         			// 返向：镜像映射
-        			idx = _totalSeg - 1 - _currentSegIdx;
+        			idx = _totalSeg - 1 - currentSegIdx;
         			startPoint = Waypoints[idx + 1];
         			endPoint = Waypoints[idx];
     			}
@@ -183,13 +181,7 @@ WaitTime 并不会冻结指数函数。动画在 MoveTime 后仍继续采样指�
 		}
 		// 计算插值比例 r = 1 - 2 ^ (-r × (MoveTime / ΔT) × timeEffective)
 		// 数学上 2 ^ (−x) 等价于 e ^ (−x × ln2)，后者在底层少一次通用幂运算。
-		segProg = 1f - Mathf.Exp(-DecayRate * timeEffective / _timeScales[_currentSegIdx]);
+		segProg = 1f - Mathf.Exp(-DecayRate * timeEffective / _timeScales[currentSegIdx]);
 		GlobalPosition = startPoint.Lerp(endPoint, segProg);
-	}
-
-	// 方法：更新当前径段索引
-	private void UpdateSegmentIndex()
-	{
-		_currentSegIdx = (int)(_time / _stepTime);
 	}
 }

@@ -5,14 +5,14 @@ public partial class DotSpiral : DotBase
 	// ===== 导出参数 =====
 	[Export] // 中心
 	public Vector2 Center { get; set; } = new(256f, 256f);
-	[Export] // 螺距
-	public float SpiralDist { get; set; } = 64f;
+	[Export] // 螺距，2aπ
+	public float SpiralPitch { get; set; } = 64f;
     [Export] // 旋数，非整数部分即不完整的一旋
-    public float SpiralCount { get; set; } = 3.5f;
-    [Export] // 每圈周期
-    public float SpiralPeriod { get; set; } = 3.5f;
+    public float SpiralTurns { get; set; } = 3.5f;
+    [Export] // 平均每圈周期
+    public float AverageSpiralPeriod { get; set; } = 3.5f;
 	[Export(PropertyHint.Range, "-180.0, 180.0, 0.1")] // 初始角度（角度制）
-    public float InitAngleDeg { get; set; } = 90f;
+    public float RotationDeg { get; set; } = 90f;
 	[Export(PropertyHint.Range, "0.0,1.0,0.01")] // 初始进度
     public float InitProg { get; set; } = 0f;
 	public enum RotationDirs
@@ -21,9 +21,7 @@ public partial class DotSpiral : DotBase
         Counterclockwise
     }
     [Export] // 转动方向
-    public RotationDirs RotationDirection { get; set; } = RotationDirs.Counterclockwise;
-	[Export] // 是否为非线性进程
-	public bool NonlinearProg { get; set; } = false;
+    public RotationDirs RotationDir { get; set; } = RotationDirs.Counterclockwise;
 
 	// ===== 内部变量 =====
 	private float _initTheta;   // 初始 θ 角（弧度制）
@@ -32,23 +30,38 @@ public partial class DotSpiral : DotBase
 
 	protected override void Initialize()
 	{
-		if (SpiralCount <= 0.01f)
+		if (SpiralPitch <= 0.01f)
 		{
-			GD.PrintErr("错误：旋数必须大于 0。");
+			GD.PrintErr($"{Name} 的螺距必须大于 0。");
 			return;
 		}
-		if (SpiralPeriod <= 0.01f)
+		if (SpiralTurns <= 0.01f)
 		{
-			GD.PrintErr("错误：每圈周期必须大于 0。");
+			GD.PrintErr($"{Name} 的旋数必须大于 0。");
+			return;
+		}
+		if (AverageSpiralPeriod <= 0.01f)
+		{
+			GD.PrintErr($"{Name} 的平均每圈周期必须大于 0。");
+			return;
+		}
+		if (InitProg < 0f)
+		{
+			GD.PrintErr($"{Name} 的初始进度必须大于 0。");
 			return;
 		}
 		_isValid = true;
 		
-		_period = SpiralCount * SpiralPeriod;
-		_initTheta = Mathf.DegToRad(InitAngleDeg);
-		_fullTheta = SpiralCount * Mathf.Tau;
+		// 向外旋 → 向内旋，周期需乘以 2
+		_period = SpiralTurns * AverageSpiralPeriod * 2f;
+		// 计算初始 θ 角
+		_initTheta = Mathf.DegToRad(RotationDeg);
+		// 计算满偏 θ 角
+		_fullTheta = SpiralTurns * Mathf.Tau;
+		// 由 r = aθ 的螺距为 2aπ 推导而来
+		_thetaFactor = SpiralPitch / Mathf.Tau;
 
-		_thetaFactor = SpiralDist / Mathf.Tau;
+		UpdatePosition();
 	}
 
 	protected override void UpdatePosition()
@@ -57,22 +70,15 @@ public partial class DotSpiral : DotBase
 		timeScale += InitProg;
 		if (timeScale > 1f) timeScale %= 1f;
 		// 实时进程（归一化）
-		float prog;
-		switch (NonlinearProg)
-		{
-			case false:
-				prog = 1f - Mathf.Abs(2f * timeScale - 1f);
-			break;
-			case true:
-				float sinValue = Mathf.Sin(Mathf.Pi * timeScale);
-				prog = sinValue * sinValue;
-			break;
-		}
-		if (prog > 1f) prog %= 1f;
-		float theta = prog * _fullTheta + _initTheta;
-		if (RotationDirection == RotationDirs.Counterclockwise) theta = -theta;
+		float sinValue = Mathf.Sin(Mathf.Pi * timeScale);
+		float prog = sinValue * sinValue;
+		// 计算 θ 角
+		float theta = prog * _fullTheta;
+		if (RotationDir == RotationDirs.Counterclockwise) theta = -theta;
+		// 计算半径
 		float radius = _thetaFactor * theta;
-		Vector2 dir = Vector2.FromAngle(theta);
+		Vector2 dir = Vector2.FromAngle(theta + _initTheta);
+
 		GlobalPosition = Center + radius * dir;
 	}
 }

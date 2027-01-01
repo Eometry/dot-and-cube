@@ -33,12 +33,12 @@ public partial class DotLinear : DotBase
 	{
 		if (Waypoints.Length < 2)
 		{
-			GD.PrintErr("错误：列表 Waypoints 至少需要 2 个元素。");
+			GD.PrintErr($"{Name} 至少需要 2 个路径点坐标。");
 			return;
 		}
 		if (Speed <= 0f)
 		{
-			GD.PrintErr("错误：速度必须大于 0。");
+			GD.PrintErr($"{Name} 的速度必须大于 0。");
 			return;
 		}
 		_isValid = true;
@@ -61,7 +61,7 @@ public partial class DotLinear : DotBase
 			float segmentLength = Waypoints[i].DistanceTo(Waypoints[i + 1]);
 			if (segmentLength <= 0.01f)
 			{
-				GD.PrintErr($"错误：Waypoints[{i}] 与 Waypoints[{i + 1}] 坐标重合或距离过近。");
+				GD.PrintErr($"{Name} 的 Waypoints[{i}] 与 Waypoints[{i + 1}] 坐标重合或距离过近。");
 				_isValid = false;
 				return;
 			}
@@ -74,7 +74,7 @@ public partial class DotLinear : DotBase
 				// 闭环多一段：最后一个节点回到起点
 				if (Waypoints[Waypoints.Length - 1].DistanceTo(Waypoints[0]) <= 0.01f)
 				{
-					GD.PrintErr("错误：Closed Loop 路径模式下，最后一个节点与起点坐标重合或距离过近。");
+					GD.PrintErr($"{Name} 在闭环路径模式下，最后一个节点与起点坐标重合或距离过近。");
 					_isValid = false;
 					return;
 				}
@@ -87,7 +87,7 @@ public partial class DotLinear : DotBase
 				_period = _timeForward * 2f;
 			break;
 			default:
-				GD.PrintErr("错误：未输入有效的路径模式。");
+				GD.PrintErr($"{Name} 未输入有效的路径模式。");
 				_isValid = false;
 			break;
 		}

@@ -29,12 +29,12 @@ public partial class DotEllipse : DotBase
     {
 		if (Period <= 0.01f)
 		{
-			GD.PrintErr("错误：周期必须大于 0。");
+			GD.PrintErr($"{Name} 的周期必须大于 0。");
 			return;
 		}
 		if (XRadius <= 0.01f || YRadius <= 0.01f)
 		{
-			GD.PrintErr("错误：横半轴或纵半轴必须大于 0。");
+			GD.PrintErr($"{Name} 的横半轴或纵半轴必须大于 0。");
 			return;
 		}
 		_isValid = true;

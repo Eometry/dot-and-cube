@@ -5,11 +5,3 @@
 
 [node name="DotBase" unique_id=1777528774 instance=ExtResource("1_ndfgk")]
 script = ExtResource("2_2op6h")
-Center = Vector2(256, 256)
-SpiralDist = 64.0
-SpiralCount = 3.0
-SpiralPeriod = 3.0
-InitAngleDeg = 90.0
-InitProg = 0.0
-RotationDirection = 1
-NonlinearProg = true
